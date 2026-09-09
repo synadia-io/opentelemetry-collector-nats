@@ -34,11 +34,11 @@ func main() {
 	defer cancel()
 
 	if _, err := js.CreateOrUpdateStream(ctx, jetstream.StreamConfig{
-		Name:     "OTEL_SPANS",
-		Subjects: []string{"otel_spans"},
+		Name:     "OTEL_TRACES",
+		Subjects: []string{"otel_traces"},
 	}); err != nil {
 		log.Fatalf("create stream: %v", err)
 	}
 
-	log.Println("stream OTEL_SPANS ready (subject: otel_spans)")
+	log.Println("stream OTEL_TRACES ready (subject: otel_traces)")
 }

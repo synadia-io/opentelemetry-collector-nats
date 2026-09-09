@@ -19,7 +19,7 @@ import (
 const (
 	defaultLogsSubject    = "\"otel_logs\""
 	defaultMetricsSubject = "\"otel_metrics\""
-	defaultTracesSubject  = "\"otel_spans\""
+	defaultTracesSubject  = "\"otel_traces\""
 )
 
 func NewFactory() exporter.Factory {
@@ -35,7 +35,7 @@ func NewFactory() exporter.Factory {
 func createDefaultConfig() component.Config {
 	return &Config{
 		Endpoint: nats.DefaultURL,
-		Pedantic: true,
+		Pedantic: false,
 		TLS:      configtls.NewDefaultClientConfig(),
 		Logs:    LogsConfig{Subject: defaultLogsSubject},
 		Metrics: MetricsConfig{Subject: defaultMetricsSubject},

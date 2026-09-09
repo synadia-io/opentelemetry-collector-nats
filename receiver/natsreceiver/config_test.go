@@ -51,7 +51,7 @@ func TestLoadConfig(t *testing.T) {
 					Durable:  "otel_metrics_consumer",
 				},
 				Traces: SignalConfig{
-					Subject:  "otel_spans",
+					Subject:  "otel_traces",
 					Encoding: "otlp_json",
 					Stream:   "OTEL_TRACES",
 					Durable:  "otel_traces_consumer",

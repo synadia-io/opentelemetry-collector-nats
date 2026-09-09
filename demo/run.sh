@@ -41,7 +41,7 @@ go run "github.com/nats-io/nats-server/v2@${NATS_VERSION}" -js -sd "$NATS_STORE"
 NATS_PID=$!
 wait_port 4222 || { echo "NATS did not start; log:"; cat "$NATS_LOG"; exit 1; }
 
-echo "==> [2/5] Creating JetStream stream OTEL_SPANS ..."
+echo "==> [2/5] Creating JetStream stream OTEL_TRACES ..."
 ( cd streamsetup && go run . )
 
 echo "==> [3/5] Building the Collector with ocb (first run compiles a lot) ..."

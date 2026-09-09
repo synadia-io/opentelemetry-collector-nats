@@ -14,7 +14,7 @@ nats:
     stream: OTEL_METRICS
     durable: otel_metrics_consumer
   traces:
-    subject: otel_spans
+    subject: otel_traces
     encoding: otlp_json
     stream: OTEL_TRACES
     durable: otel_traces_consumer

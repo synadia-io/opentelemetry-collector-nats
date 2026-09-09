@@ -48,13 +48,13 @@ receivers:
     endpoint: tls://nats.example.com:4222
     nkey_user_file: { user_file: /etc/nats/creds/collector.creds }
     jetstream: { domain: my_domain, ack_wait: 30s, max_deliver: 5 }
-    traces: { subject: otel_spans, encoding: otlp_proto, stream: OTEL_SPANS, durable: otel_spans_consumer }
+    traces: { subject: otel_traces, encoding: otlp_proto, stream: OTEL_TRACES, durable: otel_traces_consumer }
 exporters:
   nats:
     endpoint: tls://nats.example.com:4222
     nkey_user_file: { user_file: /etc/nats/creds/collector.creds }
     jetstream: { domain: my_domain }
-    traces: { subject: '"otel_spans"', marshaler: otlp_proto }   # OTTL literal → inner quotes
+    traces: { subject: '"otel_traces"', marshaler: otlp_proto }   # OTTL literal → inner quotes
   otlp/jaeger:
     endpoint: jaeger.jaeger.svc.cluster.local:4317
     tls: { insecure: true }
@@ -66,5 +66,5 @@ service:
     traces/consume: { receivers: [nats], processors: [batch], exporters: [otlp/jaeger] }
 ```
 
-The `OTEL_SPANS` JetStream stream (subject `otel_spans`) must exist — the
+The `OTEL_TRACES` JetStream stream (subject `otel_traces`) must exist — the
 components never create streams.
