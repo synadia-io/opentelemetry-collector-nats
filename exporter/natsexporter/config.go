@@ -135,7 +135,7 @@ func (c *LogsConfig) Validate() error {
 
 	if c.Subject != "" {
 		parser, err := ottllog.NewParser(
-			ottlfuncs.StandardConverters[ottllog.TransformContext](),
+			ottlfuncs.StandardConverters[*ottllog.TransformContext](),
 			componenttest.NewNopTelemetrySettings(),
 		)
 		if err != nil {
@@ -155,7 +155,7 @@ func (c *MetricsConfig) Validate() error {
 
 	if c.Subject != "" {
 		parser, err := ottlmetric.NewParser(
-			ottlfuncs.StandardConverters[ottlmetric.TransformContext](),
+			ottlfuncs.StandardConverters[*ottlmetric.TransformContext](),
 			componenttest.NewNopTelemetrySettings(),
 		)
 		if err != nil {
@@ -175,7 +175,7 @@ func (c *TracesConfig) Validate() error {
 
 	if c.Subject != "" {
 		parser, err := ottlspan.NewParser(
-			ottlfuncs.StandardConverters[ottlspan.TransformContext](),
+			ottlfuncs.StandardConverters[*ottlspan.TransformContext](),
 			componenttest.NewNopTelemetrySettings(),
 		)
 		if err != nil {

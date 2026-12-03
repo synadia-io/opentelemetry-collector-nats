@@ -25,7 +25,7 @@ import (
 
 func groupMetrics(t *testing.T, subject string, srcMetrics pmetric.Metrics) ([]Group[pmetric.Metrics], error) {
 	parser, err := ottlmetric.NewParser(
-		ottlfuncs.StandardConverters[ottlmetric.TransformContext](),
+		ottlfuncs.StandardConverters[*ottlmetric.TransformContext](),
 		componenttest.NewNopTelemetrySettings(),
 	)
 	require.NoError(t, err)
@@ -34,12 +34,9 @@ func groupMetrics(t *testing.T, subject string, srcMetrics pmetric.Metrics) ([]G
 
 	constructSubject := func(resourceMetrics pmetric.ResourceMetrics, scopeMetrics pmetric.ScopeMetrics, metric pmetric.Metric) (string, error) {
 		subjectAsAny, err := valueExpression.Eval(t.Context(), ottlmetric.NewTransformContext(
-			metric,
-			scopeMetrics.Metrics(),
-			scopeMetrics.Scope(),
-			resourceMetrics.Resource(),
-			scopeMetrics,
 			resourceMetrics,
+			scopeMetrics,
+			metric,
 		))
 		if err != nil {
 			return "", err

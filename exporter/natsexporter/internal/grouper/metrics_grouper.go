@@ -17,7 +17,7 @@ import (
 )
 
 type metricsGrouper struct {
-	valueExpression *ottl.ValueExpression[ottlmetric.TransformContext]
+	valueExpression *ottl.ValueExpression[*ottlmetric.TransformContext]
 }
 
 func (g *metricsGrouper) Group(ctx context.Context, srcMetrics pmetric.Metrics) ([]Group[pmetric.Metrics], error) {
@@ -45,12 +45,9 @@ func (g *metricsGrouper) Group(ctx context.Context, srcMetrics pmetric.Metrics) 
 
 			for _, srcMetric := range srcMetricSlice.All() {
 				subjectAsAny, err := g.valueExpression.Eval(ctx, ottlmetric.NewTransformContext(
-					srcMetric,
-					srcMetricSlice,
-					srcScope,
-					srcResource,
-					srcScopeMetrics,
 					srcResourceMetrics,
+					srcScopeMetrics,
+					srcMetric,
 				))
 				if err != nil {
 					errs = multierr.Append(errs, err)
@@ -112,7 +109,7 @@ var _ Grouper[pmetric.Metrics] = (*metricsGrouper)(nil)
 
 func NewMetricsGrouper(subject string, telemetrySettings component.TelemetrySettings) (*metricsGrouper, error) {
 	parser, err := ottlmetric.NewParser(
-		ottlfuncs.StandardConverters[ottlmetric.TransformContext](),
+		ottlfuncs.StandardConverters[*ottlmetric.TransformContext](),
 		telemetrySettings,
 	)
 	if err != nil {

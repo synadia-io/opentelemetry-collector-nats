@@ -25,7 +25,7 @@ import (
 
 func groupTraces(t *testing.T, subject string, srcTraces ptrace.Traces) ([]Group[ptrace.Traces], error) {
 	parser, err := ottlspan.NewParser(
-		ottlfuncs.StandardConverters[ottlspan.TransformContext](),
+		ottlfuncs.StandardConverters[*ottlspan.TransformContext](),
 		componenttest.NewNopTelemetrySettings(),
 	)
 	require.NoError(t, err)
@@ -34,11 +34,9 @@ func groupTraces(t *testing.T, subject string, srcTraces ptrace.Traces) ([]Group
 
 	constructSubject := func(resourceSpans ptrace.ResourceSpans, scopeSpans ptrace.ScopeSpans, span ptrace.Span) (string, error) {
 		subjectAsAny, err := valueExpression.Eval(t.Context(), ottlspan.NewTransformContext(
-			span,
-			scopeSpans.Scope(),
-			resourceSpans.Resource(),
-			scopeSpans,
 			resourceSpans,
+			scopeSpans,
+			span,
 		))
 		if err != nil {
 			return "", err

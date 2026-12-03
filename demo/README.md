@@ -12,7 +12,7 @@ exported to NATS by our exporter and then read back from NATS by our receiver.
 
 ## Prerequisites
 
-- Go 1.25+
+- Go 1.26+
 - `curl`
 
 Nothing else needs installing — the NATS server, the stream-setup helper, and the
