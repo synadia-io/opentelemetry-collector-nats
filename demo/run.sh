@@ -4,7 +4,7 @@
 # a trace through OTLP -> our exporter -> NATS/JetStream -> our receiver -> console.
 #
 # Requires only Go (1.26+) and curl. NATS server, the stream setup helper, and the
-# Collector Builder are all run via `go run ...`, so nothing needs pre-installing.
+# Collector Builder are all fetched and built with Go, so nothing needs pre-installing.
 
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -14,6 +14,7 @@ export GOTOOLCHAIN=auto
 NATS_VERSION="v2.15.3"
 BUILDER_VERSION="v0.166.0"
 NATS_STORE="$(mktemp -d)"
+BIN_DIR="$(mktemp -d)"
 COLLECTOR_LOG="$(mktemp)"
 NATS_LOG="$(mktemp)"
 
@@ -24,7 +25,7 @@ cleanup() {
   [[ -n "$COLLECTOR_PID" ]] && kill "$COLLECTOR_PID" 2>/dev/null || true
   [[ -n "$NATS_PID" ]] && kill "$NATS_PID" 2>/dev/null || true
   wait 2>/dev/null || true
-  rm -rf "$NATS_STORE"
+  rm -rf "$NATS_STORE" "$BIN_DIR"
 }
 trap cleanup EXIT
 
@@ -37,7 +38,10 @@ wait_port() {
 }
 
 echo "==> [1/5] Starting NATS server (JetStream) on :4222 ..."
-go run "github.com/nats-io/nats-server/v2@${NATS_VERSION}" -js -sd "$NATS_STORE" -p 4222 >"$NATS_LOG" 2>&1 &
+# Install, then run the binary directly: with `go run`, $! is the go command and
+# killing it leaves the server running.
+GOBIN="$BIN_DIR" go install "github.com/nats-io/nats-server/v2@${NATS_VERSION}"
+"$BIN_DIR/nats-server" -js -sd "$NATS_STORE" -p 4222 >"$NATS_LOG" 2>&1 &
 NATS_PID=$!
 wait_port 4222 || { echo "NATS did not start; log:"; cat "$NATS_LOG"; exit 1; }
 

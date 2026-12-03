@@ -17,7 +17,7 @@ exported to NATS by our exporter and then read back from NATS by our receiver.
 
 Nothing else needs installing — the NATS server, the stream-setup helper, and the
 [Collector Builder (`ocb`)](https://github.com/open-telemetry/opentelemetry-collector-releases/tree/main/cmd/builder)
-are all launched via `go run …@version`.
+are all fetched and built by Go at a pinned version.
 
 ## Run it
 
