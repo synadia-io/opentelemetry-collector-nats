@@ -37,7 +37,7 @@ type natsReceiver[T any] struct {
 	consume   consumeFunc[T]
 
 	unmarshal  unmarshalFunc[T] // resolved in Start
-	conn       *nats.Conn
+	conn       *natsclient.Conn
 	sub        *nats.Subscription       // core NATS
 	consumeCtx jetstream.ConsumeContext // JetStream
 
@@ -76,6 +76,8 @@ func (r *natsReceiver[T]) Start(ctx context.Context, host component.Host) error 
 		Pedantic: r.cfg.Pedantic,
 		TLS:      r.cfg.TLS,
 		Auth:     r.cfg.Auth,
+		Host:     host,
+		Logger:   r.settings.Logger,
 	})
 	if err != nil {
 		return err
@@ -112,9 +114,9 @@ func (r *natsReceiver[T]) startJetStream(ctx context.Context) error {
 	var js jetstream.JetStream
 	var err error
 	if r.cfg.JetStream.Domain != "" {
-		js, err = jetstream.NewWithDomain(r.conn, r.cfg.JetStream.Domain)
+		js, err = jetstream.NewWithDomain(r.conn.Conn, r.cfg.JetStream.Domain)
 	} else {
-		js, err = jetstream.New(r.conn)
+		js, err = jetstream.New(r.conn.Conn)
 	}
 	if err != nil {
 		return err

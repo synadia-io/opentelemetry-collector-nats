@@ -35,6 +35,15 @@ This is the receive-side counterpart to the [`natsexporter`](../../exporter/nats
   A stream capturing the configured subject(s) must already exist; the receiver
   does not create or manage streams.
 
+If the connection to NATS is lost, the receiver reconnects indefinitely and
+resumes consuming. Core NATS messages published while it is disconnected are
+not received; a JetStream consumer picks up the messages its stream kept in the
+meantime. The connection state is reported as
+[component status](https://github.com/open-telemetry/opentelemetry-collector/blob/main/docs/component-status.md):
+a recoverable error while reconnecting, and a permanent error if the client
+gives up (for example, when the server rejects the credentials twice in a
+row), so outages are visible to health checks.
+
 ## Configuration
 
 - `endpoint` (default = `nats://localhost:4222`): The NATS server URL.
@@ -45,7 +54,7 @@ This is the receive-side counterpart to the [`natsexporter`](../../exporter/nats
   - `ack_wait` (default = 0): How long the server waits for an ack before redelivery. `0` uses the server default.
   - `max_deliver` (default = 0): Maximum redelivery attempts. `0` uses the server default.
 - `logs` / `metrics` / `traces`:
-  - `subject` (defaults: `otel_logs` / `otel_metrics` / `otel_spans`): Subject to subscribe to (core) or the consumer's filter subject (JetStream).
+  - `subject` (defaults: `otel_logs` / `otel_metrics` / `otel_traces`): Subject to subscribe to (core) or the consumer's filter subject (JetStream).
   - `encoding` (default = `otlp_proto`): Built-in payload encoding. One of `otlp_proto`, `otlp_json`. Mutually exclusive with `encoding_extension`.
   - `encoding_extension`: Component ID of an [encoding extension](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/extension/encoding) used to unmarshal payloads (e.g. `otlp_encoding/1`). The extension must implement the pdata unmarshaler for the signal. Mutually exclusive with `encoding`.
   - `stream`: JetStream stream to consume from. Required in JetStream mode.

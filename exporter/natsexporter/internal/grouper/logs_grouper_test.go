@@ -25,7 +25,7 @@ import (
 
 func groupLogs(t *testing.T, subject string, srcLogs plog.Logs) ([]Group[plog.Logs], error) {
 	parser, err := ottllog.NewParser(
-		ottlfuncs.StandardConverters[ottllog.TransformContext](),
+		ottlfuncs.StandardConverters[*ottllog.TransformContext](),
 		componenttest.NewNopTelemetrySettings(),
 	)
 	require.NoError(t, err)
@@ -34,11 +34,9 @@ func groupLogs(t *testing.T, subject string, srcLogs plog.Logs) ([]Group[plog.Lo
 
 	constructSubject := func(resourceLogs plog.ResourceLogs, scopeLogs plog.ScopeLogs, logRecord plog.LogRecord) (string, error) {
 		subjectAsAny, err := valueExpression.Eval(t.Context(), ottllog.NewTransformContext(
-			logRecord,
-			scopeLogs.Scope(),
-			resourceLogs.Resource(),
-			scopeLogs,
 			resourceLogs,
+			scopeLogs,
+			logRecord,
 		))
 		if err != nil {
 			return "", err

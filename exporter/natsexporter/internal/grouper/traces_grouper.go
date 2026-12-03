@@ -17,7 +17,7 @@ import (
 )
 
 type tracesGrouper struct {
-	valueExpression *ottl.ValueExpression[ottlspan.TransformContext]
+	valueExpression *ottl.ValueExpression[*ottlspan.TransformContext]
 }
 
 func (g *tracesGrouper) Group(ctx context.Context, srcTraces ptrace.Traces) ([]Group[ptrace.Traces], error) {
@@ -44,11 +44,9 @@ func (g *tracesGrouper) Group(ctx context.Context, srcTraces ptrace.Traces) ([]G
 
 			for _, srcSpan := range srcScopeSpans.Spans().All() {
 				subjectAsAny, err := g.valueExpression.Eval(ctx, ottlspan.NewTransformContext(
-					srcSpan,
-					srcScope,
-					srcResource,
-					srcScopeSpans,
 					srcResourceSpans,
+					srcScopeSpans,
+					srcSpan,
 				))
 				if err != nil {
 					errs = multierr.Append(errs, err)
@@ -110,7 +108,7 @@ var _ Grouper[ptrace.Traces] = (*tracesGrouper)(nil)
 
 func NewTracesGrouper(subject string, telemetrySettings component.TelemetrySettings) (*tracesGrouper, error) {
 	parser, err := ottlspan.NewParser(
-		ottlfuncs.StandardConverters[ottlspan.TransformContext](),
+		ottlfuncs.StandardConverters[*ottlspan.TransformContext](),
 		telemetrySettings,
 	)
 	if err != nil {

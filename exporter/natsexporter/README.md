@@ -14,12 +14,22 @@
 
 NATS Core exporter exports logs, metrics and traces to [NATS Core](https://docs.nats.io/).
 
+If the connection to NATS is lost, the exporter reconnects indefinitely. While
+it is disconnected, core NATS publishes are buffered in the client (up to
+8 MiB) and sent once it reconnects; publishes beyond that buffer are dropped.
+A JetStream publish that is not acknowledged in time returns an error and is
+retried by the exporter. The connection state is reported as
+[component status](https://github.com/open-telemetry/opentelemetry-collector/blob/main/docs/component-status.md):
+a recoverable error while reconnecting, and a permanent error if the client
+gives up (for example, when the server rejects the credentials twice in a
+row), so outages are visible to health checks.
+
 ## Configuration
 
 The following configuration options are supported:
 
 - `endpoint` (default = nats://localhost:4222): The NATS server URL.
-- `pedantic` (default = true): The option to enable/disable [NATS pedantic mode](https://docs.nats.io/nats-concepts/subjects#pedantic-mode).
+- `pedantic` (default = false): Enable/disable [NATS pedantic mode](https://docs.nats.io/nats-concepts/subjects#pedantic-mode), which makes the server strictly validate published subjects. Defaults to `false` to mirror the NATS client default. Enabling it is useful here so that a malformed subject produced by an OTTL expression surfaces as an error rather than being silently misrouted.
 - `tls`: See [TLS Configuration Settings](https://github.com/open-telemetry/opentelemetry-collector/blob/main/config/configtls/README.md) for the full set of available options.
 - `jetstream`: When set, signals are published via [JetStream](https://docs.nats.io/nats-concepts/jetstream) (durable, acknowledged delivery) instead of core NATS. Each publish blocks until the server acknowledges persistence, giving at-least-once delivery; a failed publish is returned to the exporter helper and retried. A stream whose subjects capture the configured signal subjects must already exist — this exporter does not create or manage streams.
   - `domain`: Optional [JetStream domain](https://docs.nats.io/running-a-nats-service/configuration/leafnodes/jetstream_leafnodes) to target (e.g. when publishing through a leaf node to a hub). Defaults to the server's default domain.
@@ -33,7 +43,7 @@ The following configuration options are supported:
   - `marshaler` (default = otlp_proto): The name of the built-in marshaler used to marshal metrics. See [Built-in Marshalers](#built-in-marshalers).
   - `encoding_extension`: The name of the encoding extension used to marshal metrics. This configuration option is mutually exclusive with `marshaler`. See [Encoding extensions](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/extension/encoding/README.md).
 - `traces`
-  - `subject` (default = "otel_spans"): The [OTTL value expression](https://pkg.go.dev/text/template) used to construct NATS subjects for traces.
+  - `subject` (default = "otel_traces"): The [OTTL value expression](https://pkg.go.dev/text/template) used to construct NATS subjects for traces.
   - `marshaler` (default = otlp_proto): The name of the built-in marshaler used to marshal traces. See [Built-in Marshalers](#built-in-marshalers).
   - `encoding_extension`: The name of the encoding extension used to marshal traces. This configuration option is mutually exclusive with `marshaler`. See [Encoding extensions](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/extension/encoding/README.md).
 The following authentication options are set directly on the exporter (they are not nested under an `auth` key). At most one may be configured:

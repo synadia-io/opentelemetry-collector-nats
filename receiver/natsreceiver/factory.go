@@ -22,7 +22,7 @@ import (
 const (
 	defaultLogsSubject    = "otel_logs"
 	defaultMetricsSubject = "otel_metrics"
-	defaultTracesSubject  = "otel_spans"
+	defaultTracesSubject  = "otel_traces"
 )
 
 func NewFactory() receiver.Factory {

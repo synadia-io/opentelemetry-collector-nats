@@ -4,7 +4,7 @@ This builds a custom OpenTelemetry Collector containing both components and push
 a trace through them end to end:
 
 ```
-OTLP in ─▶ nats exporter ─▶ NATS JetStream (OTEL_SPANS) ─▶ nats receiver ─▶ debug (console)
+OTLP in ─▶ nats exporter ─▶ NATS JetStream (OTEL_TRACES) ─▶ nats receiver ─▶ debug (console)
 ```
 
 Both directions run in a single Collector process, so one injected trace is
@@ -12,7 +12,7 @@ exported to NATS by our exporter and then read back from NATS by our receiver.
 
 ## Prerequisites
 
-- Go 1.25+
+- Go 1.26+
 - `curl`
 
 Nothing else needs installing — the NATS server, the stream-setup helper, and the
@@ -28,7 +28,7 @@ are all launched via `go run …@version`.
 It will:
 
 1. start a local NATS server with JetStream,
-2. create the `OTEL_SPANS` stream (the components don't create streams),
+2. create the `OTEL_TRACES` stream (the components don't create streams),
 3. build the Collector from [`builder-config.yaml`](./builder-config.yaml) with `ocb`,
 4. start it with [`config.yaml`](./config.yaml),
 5. POST [`trace.json`](./trace.json) to the OTLP receiver, and

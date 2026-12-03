@@ -1,5 +1,6 @@
 nats:
   endpoint: nats://localhost:1234
+  pedantic: true
   logs:
     subject: "\"logs\""
     marshaler: "otlp_json"

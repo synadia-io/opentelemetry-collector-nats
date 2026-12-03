@@ -7,7 +7,6 @@ import (
 	"context"
 	"time"
 
-	"github.com/nats-io/nats.go"
 	"github.com/nats-io/nats.go/jetstream"
 	"go.opentelemetry.io/collector/component"
 	"go.opentelemetry.io/collector/exporter"
@@ -52,7 +51,7 @@ type publisher interface {
 
 // corePublisher publishes with core NATS (fire-and-forget, no delivery guarantee).
 type corePublisher struct {
-	conn *nats.Conn
+	conn *natsclient.Conn
 }
 
 func (p *corePublisher) publish(_ context.Context, subject string, data []byte) error {
@@ -70,7 +69,7 @@ func (p *corePublisher) close() {
 // A stream whose subjects capture the configured signal subjects must already
 // exist on the server; this exporter does not create or manage streams.
 type jetStreamPublisher struct {
-	conn    *nats.Conn
+	conn    *natsclient.Conn
 	js      jetstream.JetStream
 	timeout time.Duration
 }
@@ -91,12 +90,14 @@ func (p *jetStreamPublisher) close() {
 
 // newPublisher connects to NATS and returns a core or JetStream publisher
 // according to cfg.
-func newPublisher(ctx context.Context, cfg *Config) (publisher, error) {
+func newPublisher(ctx context.Context, cfg *Config, host component.Host, set exporter.Settings) (publisher, error) {
 	conn, err := natsclient.Connect(ctx, natsclient.Params{
 		Endpoint: cfg.Endpoint,
 		Pedantic: cfg.Pedantic,
 		TLS:      cfg.TLS,
 		Auth:     cfg.Auth,
+		Host:     host,
+		Logger:   set.Logger,
 	})
 	if err != nil {
 		return nil, err
@@ -108,9 +109,9 @@ func newPublisher(ctx context.Context, cfg *Config) (publisher, error) {
 
 	var js jetstream.JetStream
 	if cfg.JetStream.Domain != "" {
-		js, err = jetstream.NewWithDomain(conn, cfg.JetStream.Domain)
+		js, err = jetstream.NewWithDomain(conn.Conn, cfg.JetStream.Domain)
 	} else {
-		js, err = jetstream.New(conn)
+		js, err = jetstream.New(conn.Conn)
 	}
 	if err != nil {
 		conn.Close()
@@ -129,7 +130,7 @@ func (e *natsExporter[T]) start(ctx context.Context, host component.Host) error 
 
 	errs = multierr.Append(errs, e.marshaler.Resolve(host))
 
-	pub, err := newPublisher(ctx, e.cfg)
+	pub, err := newPublisher(ctx, e.cfg, host, e.set)
 	errs = multierr.Append(errs, err)
 	e.publisher = pub
 

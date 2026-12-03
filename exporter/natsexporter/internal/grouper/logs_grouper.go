@@ -17,7 +17,7 @@ import (
 )
 
 type logsGrouper struct {
-	valueExpression *ottl.ValueExpression[ottllog.TransformContext]
+	valueExpression *ottl.ValueExpression[*ottllog.TransformContext]
 }
 
 func (g *logsGrouper) Group(ctx context.Context, srcLogs plog.Logs) ([]Group[plog.Logs], error) {
@@ -44,11 +44,9 @@ func (g *logsGrouper) Group(ctx context.Context, srcLogs plog.Logs) ([]Group[plo
 
 			for _, srcLogRecord := range srcScopeLogs.LogRecords().All() {
 				subjectAsAny, err := g.valueExpression.Eval(ctx, ottllog.NewTransformContext(
-					srcLogRecord,
-					srcScope,
-					srcResource,
-					srcScopeLogs,
 					srcResourceLogs,
+					srcScopeLogs,
+					srcLogRecord,
 				))
 				if err != nil {
 					errs = multierr.Append(errs, err)
@@ -110,7 +108,7 @@ var _ Grouper[plog.Logs] = (*logsGrouper)(nil)
 
 func NewLogsGrouper(subject string, telemetrySettings component.TelemetrySettings) (*logsGrouper, error) {
 	parser, err := ottllog.NewParser(
-		ottlfuncs.StandardConverters[ottllog.TransformContext](),
+		ottlfuncs.StandardConverters[*ottllog.TransformContext](),
 		telemetrySettings,
 	)
 	if err != nil {

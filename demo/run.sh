@@ -3,7 +3,7 @@
 # End-to-end demo: build a Collector with the NATS exporter + receiver, then push
 # a trace through OTLP -> our exporter -> NATS/JetStream -> our receiver -> console.
 #
-# Requires only Go (1.25+) and curl. NATS server, the stream setup helper, and the
+# Requires only Go (1.26+) and curl. NATS server, the stream setup helper, and the
 # Collector Builder are all run via `go run ...`, so nothing needs pre-installing.
 
 set -euo pipefail
@@ -11,8 +11,8 @@ cd "$(dirname "$0")"
 
 export GOTOOLCHAIN=auto
 
-NATS_VERSION="v2.14.3"
-BUILDER_VERSION="v0.133.0"
+NATS_VERSION="v2.15.3"
+BUILDER_VERSION="v0.166.0"
 NATS_STORE="$(mktemp -d)"
 COLLECTOR_LOG="$(mktemp)"
 NATS_LOG="$(mktemp)"
@@ -41,7 +41,7 @@ go run "github.com/nats-io/nats-server/v2@${NATS_VERSION}" -js -sd "$NATS_STORE"
 NATS_PID=$!
 wait_port 4222 || { echo "NATS did not start; log:"; cat "$NATS_LOG"; exit 1; }
 
-echo "==> [2/5] Creating JetStream stream OTEL_SPANS ..."
+echo "==> [2/5] Creating JetStream stream OTEL_TRACES ..."
 ( cd streamsetup && go run . )
 
 echo "==> [3/5] Building the Collector with ocb (first run compiles a lot) ..."

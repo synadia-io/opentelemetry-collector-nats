@@ -1,7 +1,7 @@
 # Collector config for the demo.
 #
 # Two trace pipelines in one process:
-#   produce:  OTLP in  -> nats exporter  -> JetStream stream OTEL_SPANS
+#   produce:  OTLP in  -> nats exporter  -> JetStream stream OTEL_TRACES
 #   consume:  nats receiver (durable consumer) -> debug (console)
 #
 # So an injected trace travels: OTLP -> our exporter -> NATS/JetStream -> our
@@ -18,8 +18,8 @@ receivers:
     jetstream:
       ack_wait: 30s
     traces:
-      subject: otel_spans
-      stream: OTEL_SPANS
+      subject: otel_traces
+      stream: OTEL_TRACES
       durable: demo_consumer
 
 exporters:
@@ -27,7 +27,7 @@ exporters:
     endpoint: nats://127.0.0.1:4222
     # Empty block => JetStream publish enabled (durable, acknowledged).
     jetstream: {}
-    # traces.subject defaults to otel_spans; marshaler defaults to otlp_proto.
+    # traces.subject defaults to otel_traces; marshaler defaults to otlp_proto.
 
   debug:
     verbosity: detailed

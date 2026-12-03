@@ -50,7 +50,7 @@ func createStream(t *testing.T, url string) {
 
 	_, err = js.CreateStream(context.Background(), jetstream.StreamConfig{
 		Name:     "OTEL",
-		Subjects: []string{"otel_logs", "otel_metrics", "otel_spans"},
+		Subjects: []string{"otel_logs", "otel_metrics", "otel_traces"},
 	})
 	require.NoError(t, err)
 }
@@ -72,7 +72,7 @@ func newReceiverConfig(url string) *natsreceiver.Config {
 	cfg.JetStream = &natsreceiver.JetStreamConfig{AckWait: 5 * time.Second}
 	cfg.Logs.Subject, cfg.Logs.Stream, cfg.Logs.Durable = "otel_logs", "OTEL", "e2e_logs"
 	cfg.Metrics.Subject, cfg.Metrics.Stream, cfg.Metrics.Durable = "otel_metrics", "OTEL", "e2e_metrics"
-	cfg.Traces.Subject, cfg.Traces.Stream, cfg.Traces.Durable = "otel_spans", "OTEL", "e2e_traces"
+	cfg.Traces.Subject, cfg.Traces.Stream, cfg.Traces.Durable = "otel_traces", "OTEL", "e2e_traces"
 	return cfg
 }
 
