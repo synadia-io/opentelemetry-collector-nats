@@ -14,6 +14,16 @@
 
 NATS Core exporter exports logs, metrics and traces to [NATS Core](https://docs.nats.io/).
 
+If the connection to NATS is lost, the exporter reconnects indefinitely. While
+it is disconnected, core NATS publishes are buffered in the client (up to
+8 MiB) and sent once it reconnects; publishes beyond that buffer are dropped.
+A JetStream publish that is not acknowledged in time returns an error and is
+retried by the exporter. The connection state is reported as
+[component status](https://github.com/open-telemetry/opentelemetry-collector/blob/main/docs/component-status.md):
+a recoverable error while reconnecting, and a permanent error if the client
+gives up (for example, when the server rejects the credentials twice in a
+row), so outages are visible to health checks.
+
 ## Configuration
 
 The following configuration options are supported:

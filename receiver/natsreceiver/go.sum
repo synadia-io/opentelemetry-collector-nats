@@ -69,6 +69,8 @@ go.opentelemetry.io/auto/sdk v1.2.1 h1:jXsnJ4Lmnqd11kwkBV2LgLoFMZKizbCi5fNZ/ipaZ
 go.opentelemetry.io/auto/sdk v1.2.1/go.mod h1:KRTj+aOaElaLi+wW1kO/DZRXwkF4C5xPbEe3ZiIhN7Y=
 go.opentelemetry.io/collector/component v1.72.0 h1:bAD/qOQK0JVnk+RRJWznM3LPlD+WPSw0/YzFfCLtu8I=
 go.opentelemetry.io/collector/component v1.72.0/go.mod h1:YxS2wDBHMzI+I4NiPydER7phHkYk7eyiUt8yI+Ih8PE=
+go.opentelemetry.io/collector/component/componentstatus v0.166.0 h1:F3agfZS6XjTKWQbxgKxwexhtKjlNlqk1s1TLeKr04xk=
+go.opentelemetry.io/collector/component/componentstatus v0.166.0/go.mod h1:NfGsdPxu6G3um+4YMyYuqCdFi0q49ccxx5dwZgHqAWk=
 go.opentelemetry.io/collector/component/componenttest v0.166.0 h1:P1yTztYBpnZdECHPi6aMx07gekJHTCMXy/rjJihQvkw=
 go.opentelemetry.io/collector/component/componenttest v0.166.0/go.mod h1:zwTpGEGVwOfek57zZ3PwaGfZaqW7K8d0i7QvxnuIlVs=
 go.opentelemetry.io/collector/config/configopaque v1.72.0 h1:JhAfuLP/mMt8W/BfeHt6iX9zFVaqZmY4U7FAMoMggpQ=

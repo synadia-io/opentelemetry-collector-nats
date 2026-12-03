@@ -35,6 +35,15 @@ This is the receive-side counterpart to the [`natsexporter`](../../exporter/nats
   A stream capturing the configured subject(s) must already exist; the receiver
   does not create or manage streams.
 
+If the connection to NATS is lost, the receiver reconnects indefinitely and
+resumes consuming. Core NATS messages published while it is disconnected are
+not received; a JetStream consumer picks up the messages its stream kept in the
+meantime. The connection state is reported as
+[component status](https://github.com/open-telemetry/opentelemetry-collector/blob/main/docs/component-status.md):
+a recoverable error while reconnecting, and a permanent error if the client
+gives up (for example, when the server rejects the credentials twice in a
+row), so outages are visible to health checks.
+
 ## Configuration
 
 - `endpoint` (default = `nats://localhost:4222`): The NATS server URL.
