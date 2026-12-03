@@ -37,10 +37,10 @@ func createDefaultConfig() component.Config {
 		Endpoint: nats.DefaultURL,
 		Pedantic: false,
 		TLS:      configtls.NewDefaultClientConfig(),
-		Logs:    LogsConfig{Subject: defaultLogsSubject},
-		Metrics: MetricsConfig{Subject: defaultMetricsSubject},
-		Traces:  TracesConfig{Subject: defaultTracesSubject},
-		Auth:    natsclient.AuthConfig{},
+		Logs:     LogsConfig{Subject: defaultLogsSubject},
+		Metrics:  MetricsConfig{Subject: defaultMetricsSubject},
+		Traces:   TracesConfig{Subject: defaultTracesSubject},
+		Auth:     natsclient.AuthConfig{},
 	}
 }
 
