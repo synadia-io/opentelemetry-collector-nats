@@ -1,22 +1,38 @@
 # OpenTelemetry Collector — NATS components
 
 Incubation repo for **NATS transport components for the OpenTelemetry Collector**:
-an exporter that publishes OTLP telemetry (traces, metrics, logs) onto NATS, and
-(planned) a receiver that consumes it back off NATS.
+an exporter that publishes OTLP telemetry (traces, metrics, logs) onto NATS, and a
+receiver that consumes it back off NATS.
 
-The goal is to mature these components here — build, host, test, and get real usage —
-and then propose them for **donation to
-[opentelemetry-collector-contrib](https://github.com/open-telemetry/opentelemetry-collector-contrib)**,
-per the current [new-components guidance](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/docs/new-components.md).
+These components are being donated to
+[opentelemetry-collector-contrib](https://github.com/open-telemetry/opentelemetry-collector-contrib)
+in stages. Core NATS lands there first; JetStream support lives here until it follows.
 
-Tracking issue: [open-telemetry/opentelemetry-collector-contrib#39540](https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/39540)
-— *NATS as a Receiver and Exporter*.
+Tracking issues: [#39540](https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/39540)
+(*NATS as a Receiver and Exporter*) and
+[#50735](https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/50735)
+(*Component donation: NATS Exporter*).
 
 > Status: **v0.3.0** — installable in any `ocb`-built Collector (see below).
 > Targets OpenTelemetry Collector core **v0.166.0** (stable modules v1.72.0); build with
-> a matching `ocb` v0.166.x. Stability is still *in development*. Core NATS support is
-> being upstreamed to opentelemetry-collector-contrib; JetStream support lives here until
-> it follows.
+> a matching `ocb` v0.166.x. Stability is still *in development*.
+
+## Donation progress
+
+| Step | Contrib PR | State |
+|------|------------|-------|
+| Exporter skeleton | [#50721](https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/50721) | merged, in contrib v0.162.0 |
+| Exporter: core NATS publishing | [#51635](https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/51635) | merged, in contrib v0.163.0 |
+| Receiver skeleton | [#51907](https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/51907) | merged, in contrib v0.164.0 |
+| Receiver: core NATS subscriptions | [#52525](https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/52525) | in review |
+| Reconnect indefinitely, report connection status | [#53184](https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/53184) | in review |
+| JetStream publish and consume | — | not started; available here |
+
+The contrib components are *in development* and not yet included in any
+official Collector distribution, so they also need an `ocb` build.
+
+**Which to use:** for core NATS, prefer the contrib exporter (and the contrib
+receiver once #52525 is released). For JetStream, use this repo.
 
 ## Components
 
@@ -50,7 +66,8 @@ Highlights of the receiver today:
 - [x] Cross-component E2E round-trip tests (`test/e2e/`).
 - [ ] Async/batched JetStream publish for higher throughput.
 - [ ] Test coverage to the ≥80% donation bar, incl. integration tests against a real server.
-- [ ] Assemble ≥3 cross-company code owners and open the donation PR.
+- [x] Open the donation to contrib (see [Donation progress](#donation-progress)).
+- [ ] Donate JetStream support to contrib.
 
 ## Testing
 
