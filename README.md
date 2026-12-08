@@ -24,15 +24,16 @@ Tracking issues: [#39540](https://github.com/open-telemetry/opentelemetry-collec
 | Exporter skeleton | [#50721](https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/50721) | merged, in contrib v0.162.0 |
 | Exporter: core NATS publishing | [#51635](https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/51635) | merged, in contrib v0.163.0 |
 | Receiver skeleton | [#51907](https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/51907) | merged, in contrib v0.164.0 |
-| Receiver: core NATS subscriptions | [#52525](https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/52525) | in review |
+| Receiver: core NATS subscriptions | [#52525](https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/52525) | merged; not yet in a contrib release |
 | Reconnect indefinitely, report connection status | [#53184](https://github.com/open-telemetry/opentelemetry-collector-contrib/pull/53184) | in review |
 | JetStream publish and consume | — | not started; available here |
 
 The contrib components are *in development* and not yet included in any
 official Collector distribution, so they also need an `ocb` build.
 
-**Which to use:** for core NATS, prefer the contrib exporter (and the contrib
-receiver once #52525 is released). For JetStream, use this repo.
+**Which to use:** for core NATS, prefer the contrib exporter, and the contrib
+receiver from the first contrib release after v0.166.0, which includes #52525.
+For JetStream, use this repo.
 
 ## Components
 
